@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz PORR</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .question-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .question-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        
+        .question-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+        
+        .option.selected {
+            border-color: #667eea;
+            background: #e8e8ff;
+        }
+        
+        .option.correct {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+        
+        .option.incorrect {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+        
+        .option input[type="radio"] {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 16px;
+            color: #444;
+        }
+        
+        .check-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .check-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .check-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .result.correct {
+            background: #e8f5e9;
+            color: #2e7d32;
+            display: block;
+        }
+        
+        .result.incorrect {
+            background: #ffebee;
+            color: #c62828;
+            display: block;
+        }
+        
+        .score-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        
+        .score-text {
+            font-size: 24px;
+            color: #333;
+        }
+        
+        .score-number {
+            font-size: 48px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .reset-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .reset-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .category {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin: 30px 0 20px 0;
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Quiz PORR - Przetwarzanie Rozproszone i Rownolegne</h1>
+        
+        <div class="score-panel">
+            <div class="score-text">Twoj wynik:</div>
+            <div class="score-number"><span id="correct-count">0</span> / <span id="total-count">0</span></div>
+            <button class="reset-btn" onclick="resetQuiz()">Resetuj Quiz</button>
+        </div>
+
+        <div id="questions-container"></div>
+    </div>
+
+    <script>
+        var questions = [
+            {
+                category: "Algorytmy/Arytmetyka",
+                question: "Warunek tau_i^k(t+5) < tau_j^k(t-1) mowi, ze komunikacja miedzy procesorami k i i jest ... niz miedzy procesorami k i j:",
+                options: [
+                    "nie mozna stwierdzic",
+                    "lepsza",
+                    "tak samo dobra",
+                    "gorsza"
+                ],
+                correct: 3
+            },
+            {
+                category: "Algorytmy/Arytmetyka",
+                question: "Porownujemy ze soba 2 maszyny rownolegle o roznych architekturach, zbudowane z tych samych procesorow. Pewne zadanie wymaga wykonania 2n^2 instrukcji procesora. Narzuty na synchronizacje na maszynie A sa rowne np, zas na maszynie B p*sqrt(n). Ktora z tych maszyn jest bardziej skalowalna dla tego zadania?",
+                options: [
+                    "tak samo",
+                    "A",
+                    "B"
+                ],
+                correct: 2
+            },
+            {
+                category: "Algorytmy/Arytmetyka",
+                question: "Realizujac algorytm x := h(x) otrzymano w kolejnych krokach wektory x(k-1), x(k), x(k+1). Jakie jest odwzorowanie h? x(k-1)=[1, 3.98, 7], x(k)=[6, 4, 8], x(k+1)=[8, 6.5, 9]",
+                options: [
+                    "Zwezajace w normie maksimum, ale nie izotoniczne",
+                    "Nie jest zwezajace w normie maksimum, ale jest izotoniczne",
+                    "Nie jest ani zwezajace w normie maksimum, ani izotoniczne",
+                    "Zwezajace w normie maksimum i izotoniczne"
+                ],
+                correct: 3
+            },
+            {
+                category: "Algorytmy/Arytmetyka",
+                question: "Jaka jest srednica (d), a jaki przekroj polowkowy (PP) w maszynie, w ktorej procesory tworza dwa hiperszeciany wymiaru n=3 z dodatkowymi przewodami laczacymi dwa wierzcholki tej samej krawedzi jednego i drugiego hiperszecianu?",
+                options: [
+                    "d=5, PP=1",
+                    "d=7, PP=4",
+                    "d=6, PP=2",
+                    "d=4, PP=4"
+                ],
+                correct: 2
+            },
+            {
+                category: "Algorytmy/Arytmetyka",
+                question: "Jaka jest srednica (d), a jaki przekroj polowkowy (PP) w maszynie, w ktorej procesory tworza dwa czworosciany foremne z dodatkowymi dwoma przewodami laczacymi odpowiadajace sobie wierzcholki wzdluz jednej z krawedzi?",
+                options: [
+                    "d=4, PP=3",
+                    "d=4, PP=4",
+                    "d=5, PP=4",
+                    "d=3, PP=2"
+                ],
+                correct: 3
+            },
+            {
+                category: "Algorytmy/Arytmetyka",
+                question: "Jaka jest srednica (d), a jaki przekroj polowkowy (PP) w maszynie, w ktorej procesory tworza siatke 2D (z 4 procesorami w kazdym wierszu i w kazdej kolumnie) z dodatkowymi dwoma polaczeniami po przekatnej procesorow lezacych w wierzcholkach?",
+                options: [
+                    "d=4, PP=4",
+                    "d=3, PP=6",
+                    "d=8, PP=2",
+                    "d=5, PP=5"
+                ],
+                correct: 1
+            },
+            {
+                category: "Algorytmy/Arytmetyka",
+                question: "Jaka jest srednica (d), a jaki przekroj polowkowy (PP) w maszynie, w ktorej procesory tworza siatke 2D z 4 procesorami w kazdym wierszu i kolumnie, gdzie dwa skrajne procesory wzdluz osi pionowej sa ze soba polaczone?",
+                options: [
+                    "d=2, PP=5",
+                    "d=8, PP=8",
+                    "d=3, PP=8",
+                    "d=3, PP=6",
+                    "d=5, PP=4"
+                ],
+                correct: 4
+            },
+            {
+                category: "Algorytmy/Arytmetyka",
+                question: "Jaka jest srednica (d), a jaki przekroj polowkowy (PP) w maszynie, w ktorej procesory tworza dwa hiperszeciany wymiaru n=3, w ktorych dodatkowo jeden wybrany wierzcholek jest polaczony z wierzcholkiem drugiego hiperszecianu?",
+                options: [
+                    "d=5, PP=4",
+                    "d=6, PP=2",
+                    "d=3, PP=8",
+                    "d=7, PP=1"
+                ],
+                correct: 3
+            },
+            {
+                category: "Watki/Procesy/SIMD",
+                question: "Jakie problemy sa zwiazane z uzyciem zmiennej warunkowej?",
+                options: [
+                    "Czesc watkow moze zostac uspionych na zawsze przez system bez mozliwosci obudzenia przez aplikacje.",
+                    "Konieczne jest uzycie semaforow.",
+                    "Zmienne warunkowe nie sa zdefiniowane przez standardy POSIX i C11.",
+                    "W systemach opartych na standardach POSIX i C11 moga wystapic falszywe obudzenia (spurious wakeups)."
+                ],
+                correct: 3
+            },
+            {
+                category: "Watki/Procesy/SIMD",
+                question: "Ktore zdanie NIE jest prawdziwe?",
+                options: [
+                    "Procesy tworzone funkcja fork() nie maja pamieci wspolnej, chyba ze jawnie utworza/dolacza do swej przestrzeni adresowej.",
+                    "Watki roznych procesow moga miec zmienne wspolne, o ile dolacza je do swojej przestrzeni adresowej funkcja pthread_join() lub thrd_join().",
+                    "Watki moga miec zmienne wspolne o ile naleza do tego samego procesu."
+                ],
+                correct: 1
+            },
+            {
+                category: "Watki/Procesy/SIMD",
+                question: "Czym rozni sie zamek pisarz-czytelnicy od zamka zwyklego?",
+                options: [
+                    "Wielu czytelnikow moze naraz uzyskac dostep do zasobu, ale pisarz - tylko jeden.",
+                    "Mozliwosc wystapienia falszywych obudzen (spurious wakeups).",
+                    "Nie ma mozliwosci zamkniecia zamka.",
+                    "Wielu pisarzy moze naraz dokonywa zapisu, a wielu czytelnikow odczytu."
+                ],
+                correct: 0
+            },
+            {
+                category: "Watki/Procesy/SIMD",
+                question: "Porownujac bariere ze zmiennymi warunkowymi mozna powiedziec ze:",
+                options: [
+                    "Bariera np. z biblioteki Pthreads jest narazona na falszywe budzenia, zmienne warunkow nie.",
+                    "Bariera jest bardziej skomplikowana w uzyciu.",
+                    "Bariera z biblioteki Pthreads nie nadaje sie do programow, gdzie jest wiecej niz 5 watkow.",
+                    "Bariera jest mniej skomplikowana w uzyciu."
+                ],
+                correct: 1
+            },
+            {
+                category: "Watki/Procesy/SIMD",
+                question: "Zwykly komputer PC z procesorem wielordzeniowym, realizujacym program wielowatkowy to maszyna:",
+                options: [
+                    "MISD",
+                    "DM-MIMD",
+                    "SISD",
+                    "SM-MIMD",
+                    "DM-SIMD",
+                    "SM-SIMD"
+                ],
+                correct: 3
+            },
+            {
+                category: "Watki/Procesy/SIMD",
+                question: "Zwykly komputer PC realizujacy program bez watkow z uzyciem jednostek SSE lub AVX to maszyna:",
+                options: [
+                    "SM-SIMD",
+                    "DM-MIMD",
+                    "SM-MIMD",
+                    "SISD",
+                    "DM-SIMD",
+                    "MISD"
+                ],
+                correct: 0
+            },
+            {
+                category: "Watki/Procesy/SIMD",
+                question: "Zwykly komputer PC realizujacy program jednowatkowy, korzystajacy z karty graficznej, mozna potraktowac jako maszyne:",
+                options: [
+                    "DM-SIMD",
+                    "MISD",
+                    "SM-MIMD",
+                    "SM-SIMD",
+                    "SISD",
+                    "DM-MIMD"
+                ],
+                correct: 5
+            },
+            {
+                category: "Watki/Procesy/SIMD",
+                question: "Zwykly komputer PC z procesorem jednordzeniowym z HT, realizujacy program wielowatkowy to maszyna:",
+                options: [
+                    "SM-MIMD",
+                    "SISD",
+                    "SM-SIMD",
+                    "DM-MIMD",
+                    "MISD",
+                    "DM-SIMD"
+                ],
+                correct: 0
+            },
+            {
+                category: "Watki/Procesy/SIMD",
+                question: "Zeby nie doszlo do zakleszczenia w procesach partnerskich (peer-to-peer), wymieniajacych informacje za pomoca komunikatow, uzywa sie:",
+                options: [
+                    "funkcji komunikacji kolektywnej",
+                    "komunikatow synchronicznych, blokujacych",
+                    "bariery",
+                    "komunikatow nieblokujacych"
+                ],
+                correct: 3
+            },
+            {
+                category: "Watki/Procesy/SIMD",
+                question: "Funkcja fork(), znana z systemow klasy UNIX, sluzy do:",
+                options: [
+                    "Utworzenia procesu, wykonujacego kod ze wskazanego pliku.",
+                    "Utworzenia procesu, wykonujacego kod identyczny, jak proces rodzica, od pierwszej instrukcji funkcji main.",
+                    "Juz do niczego - jest to funkcja przestarzala, w nowszych wersjach systemu UNIX/Linux jej nie ma.",
+                    "Utworzenia procesu, wykonujacego kod identyczny, jak proces rodzica, od linii w ktorej zostala uzyta."
+                ],
+                correct: 3
+            },
+            {
+                category: "Watki/Procesy/SIMD",
+                question: "Watki POSIX i C23:",
+                options: [
+                    "nie umozliwiaja uzytkownikowi uzycia zadnych zmiennych wspolnych, a jedynie przesylanie komunikatow",
+                    "udostepniaja uzytkownikowi zmienne wspolne, a operacje na nich sa synchronizowane automatycznie",
+                    "udostepniaja uzytkownikowi zmienne wspolne - modyfikujac je musimy skorzystac z mechanizmow synchronizacji danych",
+                    "zadna z wymienionych"
+                ],
+                correct: 2
+            },
+            {
+                category: "Watki/Procesy/SIMD",
+                question: "Demony wystepuja w obliczeniach:",
+                options: [
+                    "na maszynach rownoleglych z pamiecia wspolna",
+                    "sieciowych",
+                    "na maszynach rownoleglych z pamiecia lokalna"
+                ],
+                correct: 1
+            },
+            {
+                category: "Watki/Procesy/SIMD",
+                question: "Dlaczego niektore funkcje biblioteczne jezyka C moga nie dzialac prawidlowo w srodowisku wielowatkowym, np. rand()?",
+                options: [
+                    "Zadne z wymienionych.",
+                    "Poniewaz uzywaja one zmiennych warunkowych.",
+                    "Poniewaz manipuluja one zmiennymi globalnymi lub statycznymi bez synchronizacji.",
+                    "Poniewaz nie maja one obiektowego interfejsu."
+                ],
+                correct: 2
+            },
+            {
+                category: "RPC",
+                question: "Pisanie aplikacji korzystajacej z RPC zaczynamy od:",
+                options: [
+                    "Utworzenia pliku w jezyku definicji interfejsu (IDL)",
+                    "Uruchomienia demona",
+                    "Napisania calego kodu programu serwera",
+                    "Uruchomienia programu portmapper",
+                    "Napisania calego kodu programu klient"
+                ],
+                correct: 0
+            },
+            {
+                category: "RPC",
+                question: "Aplikacje typu GPGPU i master/workers realizowane przy uzyciu technologii z rodziny RPC sa podobne ze wzgledu na:",
+                options: [
+                    "Uzycie tu i tam demonow.",
+                    "Model obliczen, w ktorych funkcja jest uruchamiana na zewnetrznych jednostkach wykonawczych w wielu instancjach.",
+                    "Podobna intensywnosc arytmetyczna, przy ktorej maja one sens.",
+                    "Podobny sposob korzystania z pamieci hosta."
+                ],
+                correct: 1
+            },
+            {
+                category: "GPU",
+                question: "Wykonujemy obliczenia na GPU w technologii CUDA. Zadanie polega na obliczeniu sumy elementow 20-elementowego wektora B. Ktora petla jest optymalna dla pierwszego cyklu?",
+                options: [
+                    "for (i = 0; i < 19; i += 2) B[i] = B[i] + B[i + 1];",
+                    "for (i = 0; i < 10; ++i) B[i] = B[i] + B[i + 10];",
+                    "for (i = 0; i < 10; ++i) B[i] = B[2*i] + B[2*i + 1];"
+                ],
+                correct: 1
+            },
+            {
+                category: "GPU",
+                question: "Obliczenia na GPU w CUDA. Architektura: #define grid_size 2, dim3 block_size(3,2). Wektor V = [aa, ab, ac, ad, ae, af, ag, ah, ai, ...]. Wyznacz dla ciagu 'ai':",
+                options: [
+                    "threadId = 9, blockId = 2, wspolrzedne (1,0)",
+                    "threadId = 8, blockId = 1, wspolrzedne (2,0)",
+                    "threadId = 8, blockId = 1, wspolrzedne (0,1)",
+                    "threadId = 8, blockId = 1, wspolrzedne (0,2)",
+                    "threadId = 9, blockId = 2, wspolrzedne (2,0)",
+                    "threadId = 8, blockId = 1, wspolrzedne (1,0)"
+                ],
+                correct: 1
+            },
+            {
+                category: "GPU",
+                question: "Obliczenia na GPU w CUDA. Architektura: #define grid_size 2, dim3 block_size(3,2). Wektor V = [aa, ab, ..., ao, ...]. Wyznacz dla ciagu 'ao':",
+                options: [
+                    "threadId = 14, blockId = 2, wspolrzedne (1,0)",
+                    "threadId = 15, blockId = 3, wspolrzedne (0,2)",
+                    "threadId = 14, blockId = 2, wspolrzedne (0,2)",
+                    "threadId = 15, blockId = 3, wspolrzedne (0,1)",
+                    "threadId = 15, blockId = 3, wspolrzedne (2,0)",
+                    "threadId = 14, blockId = 2, wspolrzedne (2,0)"
+                ],
+                correct: 5
+            },
+            {
+                category: "MPI",
+                question: "Siec komputerow PC realizujacy program korzystajacy z MPI to wirtualna maszyna:",
+                options: [
+                    "SISD",
+                    "MISD",
+                    "DM-SIMD",
+                    "SM-SIMD",
+                    "SM-MIMD",
+                    "DM-MIMD"
+                ],
+                correct: 5
+            },
+            {
+                category: "MPI",
+                question: "Podac wartosci parametrow MPI_Graph_create dla grafu w ksztalcie szesciokata z glowna przekatna:",
+                options: [
+                    "nnodes = 6, index = 1, 3, 5, 0, 2, 1, 3, 0, 2, 4, 3, 5, 0, 4; edges = 3, 2, 2, 3, 2, 2",
+                    "nnodes = 6, index = 1, 3, 5, 0, 2, 1, 3, 0, 2, 4, 3, 5, 0, 4; edges = 3, 5, 7, 10, 12, 14",
+                    "nnodes = 6, index = 3, 5, 7, 10, 12, 14; edges = 2, 4, 6, 1, 3, 2, 4, 1, 3, 5, 4, 6, 1, 5",
+                    "nnodes = 6, index = 3, 2, 2, 3, 2, 2; edges = 1, 3, 5, 0, 2, 1, 3, 0, 2, 4, 3, 5, 0, 4",
+                    "nnodes = 6, index = 3, 5, 7, 10, 12, 14; edges = 1, 3, 5, 0, 2, 1, 3, 0, 2, 4, 3, 5, 0, 4"
+                ],
+                correct: 4
+            },
+            {
+                category: "MPI",
+                question: "Podac wartosci parametrow MPI_Graph_create dla grafu nieskierowanego w ksztalcie domku (prostokat + trojkat ze wspolnym bokiem):",
+                options: [
+                    "nnodes = 5, index = 1, 4, 0, 2, 3, 1, 3, 1, 2, 4, 0, 3; edges = 2, 3, 2, 3, 2",
+                    "nnodes = 5, index = 2, 5, 7, 10, 12; edges = 1, 4, 0, 2, 3, 1, 3, 1, 2, 4, 0, 3",
+                    "nnodes = 5, index = 1, 4, 0, 2, 3, 1, 3, 1, 2, 4, 0, 3; edges = 2, 5, 7, 10, 12",
+                    "nnodes = 5, index = 2, 3, 2, 3, 2; edges = 1, 4, 0, 2, 3, 1, 3, 1, 2, 4, 0, 3",
+                    "nnodes = 5, index = 2, 5, 7, 10, 12; edges = 2, 5, 1, 4, 3, 2, 4, 3, 2, 5, 1, 4"
+                ],
+                correct: 1
+            },
+            {
+                category: "OpenMP",
+                question: "Ktore iteracje wykona drugi watek przy: #pragma omp parallel for schedule(static,20) for(i=1; i<=140; i++) po ustawieniu OMP_NUM_THREADS=4?",
+                options: [
+                    "21-40, 101-120",
+                    "41-60"
+                ],
+                correct: 0
+            },
+            {
+                category: "OpenMP",
+                question: "Przez jaka liczbe watkow beda wykonane bloki a-f? (OMP_NUM_THREADS=10, OMP_DYNAMIC=TRUE) blok_a: parallel for private; blok_b: parallel for num_threads(7); blok_c: parallel for lastprivate/firstprivate; blok_d: master (po omp_set_num_threads(12)); blok_e: parallel for num_threads(5); blok_f: parallel for default(shared)",
+                options: [
+                    "a: 10, b: 10, c: 10, d: 10, e: 10, f: 10",
+                    "a: 10, b: 7, c: 10, d: 1, e: 5, f: 12",
+                    "a: 10, b: 7, c: 10, d: 1, e: 5, f: 10",
+                    "a: 10, b: 7, c: 10, d: 10, e: 5, f: 12",
+                    "a: 10, b: 7, c: 10, d: 12, e: 5, f: 12"
+                ],
+                correct: 1
+            },
+            {
+                category: "BigData",
+                question: "Zadanie: czestotliwosc slow na platformie Hadoop (2 wezly). Tekst: 'His hat was made of guid cream cheese. His coat was made of fine roast beef.' Ktora odpowiedz poprawnie przedstawia wyniki Mapper i Reducer?",
+                options: [
+                    "Mapper: Map: <His, 1> <hat, 1> ... (jeden map); Reducer: <His, [1,1]> <was, [1,1]> ...",
+                    "Mapper: Map 1: <His, 1>...<cheese,1>; Map 2: <His, 1>...<beef,1>; Reducer: <His, 2> <was, 2> ...",
+                    "Mapper: Map: wszystko w jednym; Reducer: <His, 2> <was, 2> ...",
+                    "Mapper: dwa mapy; Reducer: <His, [1,1]> <was, [1,1]> ..."
+                ],
+                correct: 1
+            },
+            {
+                category: "Klastry/Gridy/Chmury",
+                question: "Rozwazamy NUMA, klaster i grid. W ktorej/ktorych architekturach wezly sa autonomicznymi maszynami z pelnym systemem operacyjnym?",
+                options: [
+                    "NUMA i grid obliczeniowy",
+                    "Tylko grid obliczeniowy",
+                    "NUMA i klaster obliczeniowy",
+                    "Wszystkie wymienione",
+                    "Tylko klaster obliczeniowy",
+                    "Grid obliczeniowy i klaster obliczeniowy",
+                    "Tylko NUMA"
+                ],
+                correct: 5
+            },
+            {
+                category: "Klastry/Gridy/Chmury",
+                question: "Rozwazamy maszyne wieloprocesorowa, klaster i grid. W ktorej/ktorych z nich NIE jest zalecana czesta migracja (jest bardzo kosztowna)?",
+                options: [
+                    "Grid Obliczeniowy",
+                    "Maszyna wieloprocesorowa",
+                    "Klaster Obliczeniowy",
+                    "Wszystkie wymienione",
+                    "Klaster i grid obliczeniowy"
+                ],
+                correct: 0
+            },
+            {
+                category: "Klastry/Gridy/Chmury",
+                question: "Klaster MOSIX (2 maszyny, 4 procesy). Procesy id1, id2 utworzone w w1; id3, id4 w w2. W chwili T: id2 migruje do w2, id4 do w1. Jakie procesy po ps na w2?",
+                options: [
+                    "Procesy id3, id4",
+                    "Procesy id2, id3, id4",
+                    "Procesy id2, id3",
+                    "Procesy id1, id2, id3, id4"
+                ],
+                correct: 1
+            },
+            {
+                category: "Klastry/Gridy/Chmury",
+                question: "W technologii SpS (Software plus Services) przetwarzania w chmurze zaklada sie:",
+                options: [
+                    "Oprogramowanie jest dostepne wylacznie jako usluga internetowa",
+                    "Oprogramowanie moze byc zainstalowane na prywatnym komputerze"
+                ],
+                correct: 1
+            },
+            {
+                category: "Klastry/Gridy/Chmury",
+                question: "Do czego NIE sluza klastry?",
+                options: [
+                    "Do integracji zasobow odrebnych instytucji.",
+                    "Do zwiekszania wydajnosci przez zrownoleglenie obliczen.",
+                    "Do zwiekszania niezawodnosci przez redundancje.",
+                    "Do zadnego z wymienionych."
+                ],
+                correct: 0
+            },
+            {
+                category: "Asynchronicznosc",
+                question: "Do implementacji obliczen asynchronicznych uzywamy najczesciej:",
+                options: [
+                    "Standardowych operacji komunikacji kolektywnej z niejawna bariera na koncu",
+                    "Funkcji komunikacji blokujacej, synchronicznej",
+                    "Bariery jawnej",
+                    "Funkcji komunikacji nieblokujacej"
+                ],
+                correct: 3
+            },
+            {
+                category: "Asynchronicznosc",
+                question: "Czy do rozwiazania ukladu rownan Ax=b, gdzie A = [-5 1 ; -3 5] mozna zastosowac calkowicie asynchroniczny algorytm?",
+                options: [
+                    "Tak, gdyz w macierzy A jest spelniony warunek bezwzglednej dominacji wierszowej diagonali.",
+                    "Nie, gdyz macierz zawiera elementy roznych znakow.",
+                    "Nie.",
+                    "Tak, gdyz mozna dobrac takie wagi dodatnie, ze po przemnozeniu A przez diag(w)..."
+                ],
+                correct: 0
+            }
+        ];
+
+        var answeredQuestions = {};
+        var totalCorrect = 0;
+
+        function renderQuestions() {
+            var container = document.getElementById('questions-container');
+            var currentCategory = '';
+            var html = '';
+            
+            for (var i = 0; i < questions.length; i++) {
+                var q = questions[i];
+                var index = i;
+                
+                if (q.category !== currentCategory) {
+                    currentCategory = q.category;
+                    html += '<div class="category">' + currentCategory + '</div>';
+                }
+                
+                html += '<div class="question-card" id="question-' + index + '">';
+                html += '<div class="question-number">Pytanie ' + (index + 1) + '</div>';
+                html += '<div class="question-text">' + q.question + '</div>';
+                html += '<div class="options">';
+                
+                for (var j = 0; j < q.options.length; j++) {
+                    var opt = q.options[j];
+                    var optIndex = j;
+                    html += '<div class="option" id="option-' + index + '-' + optIndex + '" onclick="selectOption(' + index + ', ' + optIndex + ')">';
+                    html += '<input type="radio" name="q' + index + '" id="radio-' + index + '-' + optIndex + '">';
+                    html += '<label for="radio-' + index + '-' + optIndex + '">' + opt + '</label>';
+                    html += '</div>';
+                }
+                
+                html += '</div>';
+                html += '<button class="check-btn" id="check-' + index + '" onclick="checkAnswer(' + index + ')">Sprawdz odpowiedz</button>';
+                html += '<div class="result" id="result-' + index + '"></div>';
+                html += '</div>';
+            }
+            
+            container.innerHTML = html;
+            document.getElementById('total-count').textContent = questions.length;
+        }
+
+        function selectOption(questionIndex, optionIndex) {
+            if (answeredQuestions[questionIndex]) return;
+            
+            var options = document.querySelectorAll('#question-' + questionIndex + ' .option');
+            for (var i = 0; i < options.length; i++) {
+                options[i].classList.remove('selected');
+            }
+            
+            document.getElementById('option-' + questionIndex + '-' + optionIndex).classList.add('selected');
+            document.getElementById('radio-' + questionIndex + '-' + optionIndex).checked = true;
+        }
+
+        function checkAnswer(questionIndex) {
+            if (answeredQuestions[questionIndex]) return;
+            
+            var question = questions[questionIndex];
+            var selectedOption = document.querySelector('input[name="q' + questionIndex + '"]:checked');
+            
+            if (!selectedOption) {
+                alert('Wybierz odpowiedz!');
+                return;
+            }
+            
+            var selectedIndex = parseInt(selectedOption.id.split('-')[2]);
+            var isCorrect = selectedIndex === question.correct;
+            
+            answeredQuestions[questionIndex] = true;
+            
+            var options = document.querySelectorAll('#question-' + questionIndex + ' .option');
+            for (var i = 0; i < options.length; i++) {
+                options[i].style.pointerEvents = 'none';
+                if (i === question.correct) {
+                    options[i].classList.add('correct');
+                } else if (i === selectedIndex && !isCorrect) {
+                    options[i].classList.add('incorrect');
+                }
+            }
+            
+            var resultDiv = document.getElementById('result-' + questionIndex);
+            if (isCorrect) {
+                resultDiv.textContent = 'Poprawna odpowiedz!';
+                resultDiv.className = 'result correct';
+                totalCorrect++;
+            } else {
+                resultDiv.textContent = 'Niepoprawna odpowiedz. Prawidlowa: ' + question.options[question.correct];
+                resultDiv.className = 'result incorrect';
+            }
+            
+            document.getElementById('check-' + questionIndex).disabled = true;
+            document.getElementById('correct-count').textContent = totalCorrect;
+        }
+
+        function resetQuiz() {
+            answeredQuestions = {};
+            totalCorrect = 0;
+            document.getElementById('correct-count').textContent = '0';
+            renderQuestions();
+            window.scrollTo(0, 0);
+        }
+
+        renderQuestions();
+    </script>
+</body>
+</html>
